@@ -1,45 +1,65 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'dart:io';
+import 'package:dio/dio.dart';
 
 class ApiClient {
-  final String baseUrl;
-
-  ApiClient() : baseUrl = dotenv.env['API_URL'] ?? 'http://10.0.2.2:3000/api';
-
-  Future<dynamic> get(String endpoint) async {
-    final response = await http.get(Uri.parse('$baseUrl$endpoint'));
-    return _handleResponse(response);
-  }
-
-  Future<dynamic> post(String endpoint, Map<String, dynamic> data) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(data),
+  static final ApiClient _instance = ApiClient._internal();
+  factory ApiClient() => _instance;
+  
+  late final Dio _dio;
+  
+  // Usar tu IP local para dispositivos físicos y emuladores
+  static const String baseUrl = 'http://192.168.5.108:3000/api';
+  // Alternativas:
+  // static const String baseUrl = 'http://10.0.2.2:3000/api'; // Solo emulador Android
+  // static const String baseUrl = 'http://localhost:3000/api'; // Solo iOS Simulator/Desktop
+  
+  ApiClient._internal() {
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      ),
     );
-    return _handleResponse(response);
-  }
-
-  Future<dynamic> patch(String endpoint, Map<String, dynamic> data) async {
-    final response = await http.patch(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(data),
+    
+    // Interceptor para logging
+    _dio.interceptors.add(
+      LogInterceptor(
+        requestBody: true,
+        responseBody: true,
+        error: true,
+      ),
     );
-    return _handleResponse(response);
   }
-
-  Future<dynamic> delete(String endpoint) async {
-    final response = await http.delete(Uri.parse('$baseUrl$endpoint'));
-    return _handleResponse(response);
+  
+  Dio get dio => _dio;
+  
+  // Métodos genéricos para peticiones
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    return await _dio.get<T>(path, queryParameters: queryParameters);
   }
-
-  dynamic _handleResponse(http.Response response) {
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Error ${response.statusCode}: ${response.body}');
-    }
+  
+  Future<Response<T>> post<T>(
+    String path, {
+    dynamic data,
+  }) async {
+    return await _dio.post<T>(path, data: data);
+  }
+  
+  Future<Response<T>> patch<T>(
+    String path, {
+    dynamic data,
+  }) async {
+    return await _dio.patch<T>(path, data: data);
+  }
+  
+  Future<Response<T>> delete<T>(String path) async {
+    return await _dio.delete<T>(path);
   }
 }
