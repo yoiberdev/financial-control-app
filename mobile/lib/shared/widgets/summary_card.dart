@@ -25,23 +25,16 @@ class SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cardColor = color ?? AppTheme.primaryColor;
     final bgColor = backgroundColor ?? cardColor.withOpacity(0.1);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: colors.outlineVariant,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +47,7 @@ class SummaryCard extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 13,
-                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                    color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -80,7 +73,7 @@ class SummaryCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.grey.shade900,
+              color: colors.onSurface,
             ),
           ),
           if (subtitle != null) ...[

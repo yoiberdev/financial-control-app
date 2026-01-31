@@ -1,15 +1,39 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:financial_control/features/expenses/data/models/expense_model.dart';
-import 'package:financial_control/features/expenses/data/repositories/expense_repository.dart';
+import 'package:financial_control/features/transactions/presentation/providers/transaction_providers.dart';
+import 'package:financial_control/features/transactions/domain/entities/transaction.dart';
+import 'package:financial_control/features/transactions/domain/usecases/usecases.dart';
 
-final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  return ExpenseRepository();
-});
+/// Convierte una Transaction de dominio a Expense del modelo legacy
+Expense _transactionToExpense(Transaction t) {
+  return Expense(
+    id: t.id,
+    title: t.description,
+    amount: t.amount,
+    category: t.categoryId,
+    date: t.date,
+    isRecurring: t.isRecurring,
+    frequency: t.recurrenceFrequency != null 
+        ? _mapFrequency(t.recurrenceFrequency!) 
+        : null,
+    nextOccurrence: null,
+    createdAt: t.createdAt,
+    updatedAt: t.updatedAt,
+  );
+}
 
+/// Mapea RecurrenceFrequency a Frequency
+dynamic _mapFrequency(RecurrenceFrequency freq) {
+  // This is a bridge until full migration - returns the string value
+  return freq.name;
+}
+
+/// Provider principal de gastos (AsyncNotifier para compatibilidad)
 final expensesProvider = AsyncNotifierProvider<ExpenseNotifier, List<Expense>>(() {
   return ExpenseNotifier();
 });
 
+/// Provider para gastos recurrentes
 final recurringExpensesProvider = AsyncNotifierProvider<RecurringExpenseNotifier, List<Expense>>(() {
   return RecurringExpenseNotifier();
 });
@@ -34,24 +58,45 @@ final totalExpensesProvider = Provider.family<double, DateTime?>((ref, selectedD
   return expenses.fold(0.0, (sum, e) => sum + e.amount);
 });
 
+/// Notifier para operaciones de gastos usando el sistema unificado de transacciones
 class ExpenseNotifier extends AsyncNotifier<List<Expense>> {
-  late final ExpenseRepository _repository;
-
   @override
   Future<List<Expense>> build() async {
-    _repository = ref.read(expenseRepositoryProvider);
-    return await _repository.getAll();
+    final transactionsAsync = await ref.watch(
+      paginatedTransactionsProvider(const PaginationParams(limit: 1000, offset: 0)).future,
+    );
+    
+    return transactionsAsync.fold(
+      (failure) => [],
+      (transactions) => transactions
+          .where((t) => t.type == TransactionType.expense && !t.isDeleted)
+          .map(_transactionToExpense)
+          .toList(),
+    );
   }
 
   Future<bool> addExpense(CreateExpenseDto dto) async {
     try {
-      final newExpense = await _repository.create(dto);
-      state = AsyncData([...state.value ?? [], newExpense]);
-      // Si es recurrente, actualizar también la lista de recurrentes
-      if (dto.isRecurring) {
-        ref.invalidate(recurringExpensesProvider);
+      final notifier = ref.read(transactionNotifierProvider.notifier);
+      final success = await notifier.create(CreateTransactionParams(
+        type: TransactionType.expense,
+        amount: dto.amount,
+        description: dto.title,
+        categoryId: dto.category,
+        date: dto.date,
+        isRecurring: dto.isRecurring,
+        recurrenceFrequency: dto.frequency != null
+            ? _mapDtoFrequency(dto.frequency!.value)
+            : null,
+      ));
+      
+      if (success) {
+        ref.invalidate(expensesProvider);
+        if (dto.isRecurring) {
+          ref.invalidate(recurringExpensesProvider);
+        }
       }
-      return true;
+      return success;
     } catch (e) {
       return false;
     }
@@ -59,47 +104,77 @@ class ExpenseNotifier extends AsyncNotifier<List<Expense>> {
 
   Future<bool> removeExpense(String id) async {
     try {
-      await _repository.delete(id);
-      state = AsyncData(
-        (state.value ?? []).where((e) => e.id != id).toList(),
-      );
-      ref.invalidate(recurringExpensesProvider);
-      return true;
+      final notifier = ref.read(transactionNotifierProvider.notifier);
+      final success = await notifier.delete(id);
+      
+      if (success) {
+        ref.invalidate(expensesProvider);
+        ref.invalidate(recurringExpensesProvider);
+      }
+      return success;
     } catch (e) {
       return false;
     }
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = AsyncData(await _repository.getAll());
+    ref.invalidate(expensesProvider);
+  }
+}
+
+RecurrenceFrequency? _mapDtoFrequency(String? freq) {
+  if (freq == null) return null;
+  switch (freq.toLowerCase()) {
+    case 'daily':
+      return RecurrenceFrequency.daily;
+    case 'weekly':
+      return RecurrenceFrequency.weekly;
+    case 'biweekly':
+      return RecurrenceFrequency.biweekly;
+    case 'monthly':
+      return RecurrenceFrequency.monthly;
+    case 'yearly':
+      return RecurrenceFrequency.yearly;
+    default:
+      return null;
   }
 }
 
 class RecurringExpenseNotifier extends AsyncNotifier<List<Expense>> {
-  late final ExpenseRepository _repository;
-
   @override
   Future<List<Expense>> build() async {
-    _repository = ref.read(expenseRepositoryProvider);
-    return await _repository.getRecurring();
+    final transactionsAsync = await ref.watch(
+      paginatedTransactionsProvider(const PaginationParams(limit: 1000, offset: 0)).future,
+    );
+    
+    return transactionsAsync.fold(
+      (failure) => [],
+      (transactions) => transactions
+          .where((t) => t.type == TransactionType.expense && t.isRecurring && !t.isDeleted)
+          .map(_transactionToExpense)
+          .toList(),
+    );
   }
 
   Future<bool> stopRecurrence(String id) async {
     try {
-      await _repository.stopRecurrence(id);
-      state = AsyncData(
-        (state.value ?? []).where((e) => e.id != id).toList(),
+      final repo = ref.read(transactionRepositoryProvider);
+      final result = await repo.stopRecurrence(id);
+      
+      return result.fold(
+        (failure) => false,
+        (_) {
+          ref.invalidate(recurringExpensesProvider);
+          ref.invalidate(expensesProvider);
+          return true;
+        },
       );
-      ref.invalidate(expensesProvider);
-      return true;
     } catch (e) {
       return false;
     }
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = AsyncData(await _repository.getRecurring());
+    ref.invalidate(recurringExpensesProvider);
   }
 }

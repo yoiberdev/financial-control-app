@@ -7,7 +7,7 @@ import 'package:financial_control/shared/widgets/loading_widget.dart';
 import 'package:financial_control/features/expenses/presentation/providers/expense_provider.dart';
 import 'package:financial_control/features/expenses/presentation/widgets/expense_form.dart';
 import 'package:financial_control/features/expenses/presentation/widgets/expense_list.dart';
-import 'package:financial_control/features/expenses/presentation/screens/recurring_manager_screen.dart';
+import 'package:financial_control/features/transactions/presentation/screens/recurring_manager_screen.dart';
 import 'package:financial_control/features/incomes/presentation/providers/income_provider.dart';
 import 'package:financial_control/features/incomes/presentation/widgets/income_form.dart';
 import 'package:financial_control/features/incomes/presentation/widgets/income_list.dart';
@@ -20,6 +20,7 @@ import 'package:financial_control/features/savings/presentation/widgets/saving_g
 import 'package:financial_control/features/categories/presentation/screens/category_manager.dart';
 import 'package:financial_control/features/dashboard/presentation/widgets/dashboard_widget.dart';
 import 'package:financial_control/features/projections/presentation/screens/projections_screen.dart';
+import 'package:financial_control/features/transactions/presentation/widgets/recurring_insight_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -35,9 +36,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedDateProvider);
     final expensesAsync = ref.watch(expensesProvider);
-    final recurringExpenses = ref.watch(recurringExpensesProvider);
     final incomesAsync = ref.watch(incomesProvider);
-    final recurringIncomes = ref.watch(recurringIncomesProvider);
     final budgetsAsync = ref.watch(budgetsProvider);
     final savingsAsync = ref.watch(savingsProvider);
 
@@ -96,19 +95,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           IconButton(
             icon: const Icon(LucideIcons.trendingUp),
-            onPressed: () {
-              final expenses = recurringExpenses.value ?? [];
-              final incomes = recurringIncomes.value ?? [];
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProjectionsScreen(
-                    recurringExpenses: expenses,
-                    recurringIncomes: incomes,
-                  ),
-                ),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ProjectionsScreen(),
+              ),
+            ),
             tooltip: 'Proyecciones',
           ),
           IconButton(
@@ -217,7 +209,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             // Filtro de fecha
             const Center(child: DateFilter()),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+
+            // Insight de gastos recurrentes
+            const RecurringInsightCard(),
+            const SizedBox(height: 16),
 
             // Dashboard widget
             DashboardWidget(

@@ -88,7 +88,7 @@ class _IncomeFormState extends ConsumerState<IncomeForm> {
           // Header colapsable
           InkWell(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -117,7 +117,7 @@ class _IncomeFormState extends ConsumerState<IncomeForm> {
                   ),
                   Icon(
                     _isExpanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),

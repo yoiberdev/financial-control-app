@@ -88,7 +88,7 @@ class _SavingGoalFormState extends ConsumerState<SavingGoalForm> {
           // Header colapsable
           InkWell(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -117,7 +117,7 @@ class _SavingGoalFormState extends ConsumerState<SavingGoalForm> {
                   ),
                   Icon(
                     _isExpanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -229,7 +229,7 @@ class _SavingGoalFormState extends ConsumerState<SavingGoalForm> {
                               ? '${_deadline!.day}/${_deadline!.month}/${_deadline!.year}'
                               : 'Sin fecha límite',
                           style: TextStyle(
-                            color: _deadline != null ? null : Colors.grey,
+                            color: _deadline != null ? null : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -261,15 +261,7 @@ class _SavingGoalFormState extends ConsumerState<SavingGoalForm> {
                               border: isSelected
                                   ? Border.all(color: Colors.white, width: 3)
                                   : null,
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: color.withOpacity(0.5),
-                                        blurRadius: 8,
-                                        spreadRadius: 2,
-                                      ),
-                                    ]
-                                  : null,
+                              boxShadow: null,
                             ),
                             child: isSelected
                                 ? const Icon(

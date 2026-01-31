@@ -10,13 +10,13 @@ class DateFilter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedDateProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800 : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -45,7 +45,7 @@ class DateFilter extends ConsumerWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color: isDark ? Colors.white : Colors.grey.shade800,
+                  color: colors.onSurface,
                 ),
               ),
             ),
@@ -69,7 +69,7 @@ class DateFilter extends ConsumerWidget {
               icon: Icon(
                 LucideIcons.x,
                 size: 18,
-                color: Colors.grey.shade600,
+                color: colors.onSurfaceVariant,
               ),
               onPressed: () {
                 ref.read(selectedDateProvider.notifier).state = null;

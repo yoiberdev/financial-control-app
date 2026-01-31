@@ -99,17 +99,16 @@ class DashboardWidget extends StatelessWidget {
     double expenses,
     double savings,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final total = income + expenses + savings;
     if (total == 0) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Column(
@@ -182,8 +181,6 @@ class DashboardWidget extends StatelessWidget {
   }
 
   Widget _buildExpensesByCategoryChart(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     // Agrupar gastos por categoría
     final Map<String, double> categoryTotals = {};
     for (final expense in expenses) {
@@ -200,10 +197,10 @@ class DashboardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Column(
@@ -259,7 +256,7 @@ class DashboardWidget extends StatelessWidget {
   }
 
   Widget _buildBudgetVsExpensesChart(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final chartColors = Theme.of(context).colorScheme;
     
     // Calcular gastos por categoría
     final Map<String, double> categoryExpenses = {};
@@ -271,10 +268,10 @@ class DashboardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Column(
@@ -312,7 +309,7 @@ class DashboardWidget extends StatelessWidget {
                                 : budgets[value.toInt()].category,
                             style: TextStyle(
                               fontSize: 10,
-                              color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                              color: chartColors.onSurfaceVariant,
                             ),
                           ),
                         );
@@ -329,7 +326,7 @@ class DashboardWidget extends StatelessWidget {
                           Formatters.formatCurrency(value).replaceAll('S/ ', ''),
                           style: TextStyle(
                             fontSize: 10,
-                            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                            color: chartColors.onSurfaceVariant,
                           ),
                         );
                       },
@@ -345,7 +342,7 @@ class DashboardWidget extends StatelessWidget {
                       ? budgets.map((b) => b.amount).reduce((a, b) => a > b ? a : b) / 4
                       : 100,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
+                    color: chartColors.outlineVariant,
                     strokeWidth: 1,
                   ),
                 ),

@@ -23,7 +23,30 @@ class AppTheme {
   static const Color warning = Color(0xFFF59E0B); // amber-500
   static const Color error = Color(0xFFEF4444); // red-500
   static const Color info = Color(0xFF3B82F6); // blue-500
-  
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Jerarquía de superficies (M3 Surface Containers)
+  // ═══════════════════════════════════════════════════════════════════
+  //
+  // Nivel                    │ Uso
+  // ─────────────────────────┼──────────────────────────────────────
+  // surface                  │ Fondo principal de pantallas
+  // surfaceContainerLowest   │ Elementos más recesivos
+  // surfaceContainerLow      │ Inputs, cards secundarias
+  // surfaceContainer         │ Secciones agrupadas
+  // surfaceContainerHigh     │ Headers de secciones
+  // surfaceContainerHighest  │ Montos, totales, puntos focales
+  //
+  // ❌ No usar primary/dark como fondo estructural.
+  // ✅ Primary → solo botones, elementos activos, estados enfocados.
+  // ═══════════════════════════════════════════════════════════════════
+
+  // Bordes
+  static const Color outlineColorLight = Color(0xFFCBD5E1); // slate-300
+  static const Color outlineVariantColorLight = Color(0xFFE2E8F0); // slate-200
+  static const Color outlineColorDark = Color(0xFF475569); // slate-600
+  static const Color outlineVariantColorDark = Color(0xFF334155); // slate-700
+
   // Colores para categorías
   static const List<Color> categoryColors = [
     Color(0xFFEF4444), // red
@@ -53,6 +76,15 @@ class AppTheme {
       primary: primaryColor,
       secondary: primaryLight,
       surface: surfaceLight,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: backgroundLight, // slate-50
+      surfaceContainer: Color(0xFFF1F5F9), // slate-100
+      surfaceContainerHigh: Color(0xFFE8EEF4),
+      surfaceContainerHighest: Color(0xFFE2E8F0), // slate-200
+      outline: outlineColorLight,
+      outlineVariant: outlineVariantColorLight,
+      onSurface: textPrimaryLight,
+      onSurfaceVariant: textSecondaryLight,
       error: error,
     ),
     appBarTheme: const AppBarTheme(
@@ -65,25 +97,70 @@ class AppTheme {
       color: surfaceLight,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: outlineVariantColorLight),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: backgroundLight,
+      // Bordes
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineColorLight),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineColorLight),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: primaryColor, width: 2),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: error, width: 1.5),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: error, width: 2),
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineVariantColorLight),
+      ),
+      // Tipografía y jerarquía visual
+      labelStyle: const TextStyle(
+        color: textSecondaryLight,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+      floatingLabelStyle: const TextStyle(
+        color: primaryColor,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: const TextStyle(
+        color: textSecondaryLight,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+      ),
+      errorStyle: const TextStyle(
+        color: error,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+      // Iconos
+      prefixIconColor: WidgetStateColor.resolveWith((states) {
+        if (states.contains(WidgetState.focused)) return primaryColor;
+        if (states.contains(WidgetState.error)) return error;
+        return textSecondaryLight;
+      }),
+      suffixIconColor: WidgetStateColor.resolveWith((states) {
+        if (states.contains(WidgetState.focused)) return primaryColor;
+        if (states.contains(WidgetState.error)) return error;
+        return textSecondaryLight;
+      }),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -92,7 +169,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         elevation: 0,
       ),
@@ -108,12 +185,10 @@ class AppTheme {
       selectedItemColor: primaryColor,
       unselectedItemColor: textSecondaryLight,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 0,
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: primaryColor,
-      foregroundColor: Colors.white,
-      elevation: 4,
+      elevation: 0,
     ),
   );
 
@@ -126,6 +201,15 @@ class AppTheme {
       primary: primaryColor,
       secondary: primaryLight,
       surface: surfaceDark,
+      surfaceContainerLowest: backgroundDark, // slate-900
+      surfaceContainerLow: Color(0xFF1A2536),
+      surfaceContainer: surfaceDark, // slate-800
+      surfaceContainerHigh: Color(0xFF283548),
+      surfaceContainerHighest: Color(0xFF334155), // slate-700
+      outline: outlineColorDark,
+      outlineVariant: outlineVariantColorDark,
+      onSurface: textPrimaryDark,
+      onSurfaceVariant: textSecondaryDark,
       error: error,
     ),
     appBarTheme: const AppBarTheme(
@@ -138,25 +222,70 @@ class AppTheme {
       color: surfaceDark,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade800),
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: outlineVariantColorDark),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: backgroundDark,
+      // Bordes
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade700),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineColorDark),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade700),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineColorDark),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: primaryLight, width: 2),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: error, width: 1.5),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: error, width: 2),
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: outlineVariantColorDark),
+      ),
+      // Tipografía y jerarquía visual
+      labelStyle: const TextStyle(
+        color: textSecondaryDark,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+      floatingLabelStyle: const TextStyle(
+        color: primaryLight,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: const TextStyle(
+        color: textSecondaryDark,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+      ),
+      errorStyle: const TextStyle(
+        color: error,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+      // Iconos
+      prefixIconColor: WidgetStateColor.resolveWith((states) {
+        if (states.contains(WidgetState.focused)) return primaryLight;
+        if (states.contains(WidgetState.error)) return error;
+        return textSecondaryDark;
+      }),
+      suffixIconColor: WidgetStateColor.resolveWith((states) {
+        if (states.contains(WidgetState.focused)) return primaryLight;
+        if (states.contains(WidgetState.error)) return error;
+        return textSecondaryDark;
+      }),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -165,7 +294,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         elevation: 0,
       ),
@@ -181,12 +310,10 @@ class AppTheme {
       selectedItemColor: primaryLight,
       unselectedItemColor: textSecondaryDark,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 0,
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: primaryColor,
-      foregroundColor: Colors.white,
-      elevation: 4,
+      elevation: 0,
     ),
   );
 }

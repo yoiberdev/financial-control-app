@@ -1,7 +1,26 @@
-// Core barrel file
-export 'api/api_client.dart';
-export 'api/api_response.dart';
-export 'constants/api_endpoints.dart';
-export 'constants/enums.dart';
+/// Core barrel file - Exporta toda la infraestructura
+library;
+
+// API
+export 'api/api.dart';
+
+// Errors
+export 'errors/errors.dart';
+
+// Network
+export 'network/network.dart';
+
+// Storage
+export 'storage/storage.dart';
+
+// Theme
 export 'theme/app_theme.dart';
-export 'utils/formatters.dart';
+
+// Router
+export 'router/router.dart';
+
+// Utils
+export 'utils/utils.dart';
+
+// Providers
+export 'providers/providers.dart';

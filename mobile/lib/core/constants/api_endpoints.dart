@@ -1,15 +1,21 @@
 class ApiEndpoints {
-  // Expenses
-  static const String expenses = '/expenses';
-  static String expense(String id) => '/expenses/$id';
-  static const String recurringExpenses = '/expenses/recurring';
-  static String stopExpenseRecurrence(String id) => '/expenses/$id/stop-recurrence';
+  // Transactions (unified endpoint with 'type' field: 'expense' | 'income')
+  static const String transactions = '/transactions';
+  static String transaction(String id) => '/transactions/$id';
+  static const String recurringTransactions = '/transactions/recurring';
+  static String stopRecurrence(String id) => '/transactions/$id/stop-recurrence';
   
-  // Incomes
-  static const String incomes = '/incomes';
-  static String income(String id) => '/incomes/$id';
-  static const String recurringIncomes = '/incomes/recurring';
-  static String stopIncomeRecurrence(String id) => '/incomes/$id/stop-recurrence';
+  // @deprecated - Use transactions endpoint instead
+  static const String expenses = '/transactions';
+  static String expense(String id) => '/transactions/$id';
+  static const String recurringExpenses = '/transactions/recurring';
+  static String stopExpenseRecurrence(String id) => '/transactions/$id/stop-recurrence';
+  
+  // @deprecated - Use transactions endpoint instead
+  static const String incomes = '/transactions';
+  static String income(String id) => '/transactions/$id';
+  static const String recurringIncomes = '/transactions/recurring';
+  static String stopIncomeRecurrence(String id) => '/transactions/$id/stop-recurrence';
   
   // Budgets
   static const String budgets = '/budgets';

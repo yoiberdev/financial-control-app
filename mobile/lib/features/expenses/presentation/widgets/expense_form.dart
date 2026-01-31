@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:financial_control/core/constants/enums.dart';
-import 'package:financial_control/features/categories/presentation/providers/category_provider.dart';
+import 'package:financial_control/features/categories/presentation/providers/category_providers.dart';
 import 'package:financial_control/features/expenses/data/models/expense_model.dart';
 import 'package:financial_control/features/expenses/presentation/providers/expense_provider.dart';
 
@@ -90,15 +90,13 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(categoryNamesProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Card(
       child: Column(
         children: [
           // Header colapsable
           InkWell(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -127,7 +125,7 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
                   ),
                   Icon(
                     _isExpanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),

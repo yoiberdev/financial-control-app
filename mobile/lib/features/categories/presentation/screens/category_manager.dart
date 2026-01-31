@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:financial_control/core/theme/app_theme.dart';
-import 'package:financial_control/features/categories/data/models/category_model.dart';
-import 'package:financial_control/features/categories/presentation/providers/category_provider.dart';
+
+import '../../../../core/errors/failures.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/category.dart';
+import '../providers/category_providers.dart';
 
 class CategoryManager extends ConsumerStatefulWidget {
   const CategoryManager({super.key});
@@ -15,7 +17,7 @@ class CategoryManager extends ConsumerStatefulWidget {
 class _CategoryManagerState extends ConsumerState<CategoryManager> {
   final _nameController = TextEditingController();
   Color _selectedColor = AppTheme.categoryColors.first;
-  bool _isLoading = false;
+  CategoryType _selectedType = CategoryType.expense;
 
   @override
   void dispose() {
@@ -31,20 +33,18 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
       return;
     }
 
-    setState(() => _isLoading = true);
-
-    final dto = CreateCategoryDto(
+    final success = await ref.read(categoryNotifierProvider.notifier).create(
       name: _nameController.text.trim(),
       color: _selectedColor,
+      type: _selectedType,
     );
-
-    final success = await ref.read(categoriesProvider.notifier).addCategory(dto);
-
-    setState(() => _isLoading = false);
 
     if (success && mounted) {
       _nameController.clear();
-      setState(() => _selectedColor = AppTheme.categoryColors.first);
+      setState(() {
+        _selectedColor = AppTheme.categoryColors.first;
+        _selectedType = CategoryType.expense;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Categoría creada correctamente'),
@@ -52,9 +52,10 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
         ),
       );
     } else if (mounted) {
+      final error = ref.read(categoryNotifierProvider).errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error al crear la categoría'),
+        SnackBar(
+          content: Text(error ?? 'Error al crear la categoría'),
           backgroundColor: Colors.red,
         ),
       );
@@ -92,7 +93,7 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
     );
 
     if (confirmed == true) {
-      final success = await ref.read(categoriesProvider.notifier).removeCategory(category.id);
+      final success = await ref.read(categoryNotifierProvider.notifier).delete(category.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -107,7 +108,8 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final categoryState = ref.watch(categoryNotifierProvider);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -124,11 +126,9 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.grey.shade800 : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
-              ),
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: colors.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +141,7 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 TextField(
                   controller: _nameController,
                   decoration: const InputDecoration(
@@ -151,13 +151,41 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
+                // Selector de tipo
+                const Text(
+                  'Tipo',
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<CategoryType>(
+                  segments: const [
+                    ButtonSegment(
+                      value: CategoryType.expense,
+                      label: Text('Gasto'),
+                      icon: Icon(LucideIcons.arrowDownCircle, size: 16),
+                    ),
+                    ButtonSegment(
+                      value: CategoryType.income,
+                      label: Text('Ingreso'),
+                      icon: Icon(LucideIcons.arrowUpCircle, size: 16),
+                    ),
+                    ButtonSegment(
+                      value: CategoryType.both,
+                      label: Text('Ambos'),
+                      icon: Icon(LucideIcons.repeat, size: 16),
+                    ),
+                  ],
+                  selected: {_selectedType},
+                  onSelectionChanged: (set) {
+                    setState(() => _selectedType = set.first);
+                  },
+                ),
+                const SizedBox(height: 16),
+
                 const Text(
                   'Color',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -176,15 +204,6 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
                           border: isSelected
                               ? Border.all(color: Colors.white, width: 3)
                               : null,
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: color.withOpacity(0.5),
-                                    blurRadius: 8,
-                                    spreadRadius: 2,
-                                  ),
-                                ]
-                              : null,
                         ),
                         child: isSelected
                             ? const Icon(
@@ -198,12 +217,12 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                
+
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : _addCategory,
-                    child: _isLoading
+                    onPressed: categoryState.isLoading ? null : _addCategory,
+                    child: categoryState.isLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,
@@ -218,63 +237,15 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
               ],
             ),
           ),
-          
+
           // Lista de categorías
           Expanded(
             child: categoriesAsync.when(
-              data: (categories) => ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: categories.length,
-                itemBuilder: (context, index) {
-                  final category = categories[index];
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
-                      ),
-                    ),
-                    child: ListTile(
-                      leading: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: category.color,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      title: Text(category.name),
-                      trailing: category.isDefault
-                          ? Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Default',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            )
-                          : IconButton(
-                              icon: Icon(
-                                LucideIcons.trash2,
-                                size: 18,
-                                color: Colors.grey.shade500,
-                              ),
-                              onPressed: () => _deleteCategory(category),
-                            ),
-                    ),
-                  );
-                },
+              data: (either) => either.fold(
+                (failure) => Center(
+                  child: Text('Error: ${failure.displayMessage}'),
+                ),
+                (categories) => _buildCategoryList(categories, colors),
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Error: $e')),
@@ -282,6 +253,91 @@ class _CategoryManagerState extends ConsumerState<CategoryManager> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCategoryList(List<Category> categories, ColorScheme colors) {
+    if (categories.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              LucideIcons.tag,
+              size: 64,
+              color: colors.onSurfaceVariant.withOpacity(0.5),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No hay categorías',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final category = categories[index];
+        return Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: ListTile(
+            leading: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: category.color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            title: Text(category.name),
+            subtitle: Text(
+              category.type.displayName,
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            trailing: category.isDefault
+                ? Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      'Default',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                : IconButton(
+                    icon: Icon(
+                      LucideIcons.trash2,
+                      size: 18,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    onPressed: () => _deleteCategory(category),
+                  ),
+          ),
+        );
+      },
     );
   }
 }

@@ -49,7 +49,7 @@ class SavingGoalList extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (context) => _TransactionModal(
         saving: saving,
@@ -123,15 +123,15 @@ class _SavingGoalItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Padding(
@@ -170,7 +170,7 @@ class _SavingGoalItem extends StatelessWidget {
                           'Meta: ${Formatters.formatDate(saving.deadline!)}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                     ],
@@ -181,7 +181,7 @@ class _SavingGoalItem extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.green.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -203,7 +203,7 @@ class _SavingGoalItem extends StatelessWidget {
                   icon: Icon(
                     LucideIcons.moreVertical,
                     size: 18,
-                    color: Colors.grey.shade500,
+                    color: colors.onSurfaceVariant,
                   ),
                   onSelected: (value) {
                     if (value == 'delete') onDelete();
@@ -230,7 +230,7 @@ class _SavingGoalItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
                 value: saving.progressDecimal.clamp(0.0, 1.0),
-                backgroundColor: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+                backgroundColor: colors.surfaceContainerHighest,
                 color: saving.color,
                 minHeight: 10,
               ),
@@ -245,7 +245,7 @@ class _SavingGoalItem extends StatelessWidget {
                   text: TextSpan(
                     style: TextStyle(
                       fontSize: 14,
-                      color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                      color: colors.onSurface,
                     ),
                     children: [
                       TextSpan(
@@ -267,7 +267,7 @@ class _SavingGoalItem extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: saving.color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     '${saving.progress.toStringAsFixed(0)}%',
@@ -305,9 +305,9 @@ class _SavingGoalItem extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.orange,
                       side: BorderSide(
-                        color: saving.currentAmount > 0 
-                            ? Colors.orange 
-                            : Colors.grey.shade400,
+                        color: saving.currentAmount > 0
+                            ? Colors.orange
+                            : colors.outlineVariant,
                       ),
                     ),
                   ),
@@ -380,7 +380,7 @@ class _TransactionModalState extends State<_TransactionModal> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -398,7 +398,7 @@ class _TransactionModalState extends State<_TransactionModal> {
               widget.saving.title,
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey.shade600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 20),

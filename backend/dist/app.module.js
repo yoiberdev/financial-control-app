@@ -18,6 +18,7 @@ const budgets_module_1 = require("./budgets/budgets.module");
 const incomes_module_1 = require("./incomes/incomes.module");
 const savings_module_1 = require("./savings/savings.module");
 const categories_module_1 = require("./categories/categories.module");
+const transactions_module_1 = require("./transactions/transactions.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -47,6 +48,7 @@ exports.AppModule = AppModule = __decorate([
             incomes_module_1.IncomesModule,
             savings_module_1.SavingsModule,
             categories_module_1.CategoriesModule,
+            transactions_module_1.TransactionsModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

@@ -73,15 +73,15 @@ class _IncomeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade800.withOpacity(0.5) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.grey.shade700 : Colors.grey.shade200,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: ListTile(
@@ -117,7 +117,7 @@ class _IncomeItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.purple.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -149,7 +149,7 @@ class _IncomeItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
                   income.source,
@@ -165,7 +165,7 @@ class _IncomeItem extends StatelessWidget {
                 Formatters.formatDate(income.date),
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -187,7 +187,7 @@ class _IncomeItem extends StatelessWidget {
               icon: Icon(
                 LucideIcons.trash2,
                 size: 18,
-                color: Colors.grey.shade500,
+                color: colors.onSurfaceVariant,
               ),
               onPressed: onDelete,
             ),
